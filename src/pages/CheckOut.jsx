@@ -1,10 +1,10 @@
-
 import { useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { clearCart } from "../redux/Slices/cartSlice";
 import { createOrder } from "../services/orderService";
+import { getUsers } from "../services/authService";
 
 function Checkout() {
   const dispatch = useDispatch();
@@ -12,7 +12,6 @@ function Checkout() {
   const nav = useNavigate();
 
   const cartItems = useSelector((state) => state.cart.items);
-
   const user = useSelector((state) => state.auth.user);
 
   const [name, setName] = useState("");
@@ -49,10 +48,14 @@ function Checkout() {
   });
 
   // SUBMIT ORDER
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (submittingRef.current || isPending || cartItems.length === 0) {
+    if (
+      submittingRef.current ||
+      isPending ||
+      cartItems.length === 0
+    ) {
       return;
     }
 
@@ -70,9 +73,29 @@ function Checkout() {
 
     submittingRef.current = true;
 
+    // CHECK BLOCKED USER
+    try {
+      const users = await getUsers();
+
+      const currentUser = users.find(
+        (item) => item.id === user?.id
+      );
+
+      if (!currentUser || currentUser.isBlocked === true) {
+        alert("Your account is blocked or unavailable");
+        submittingRef.current = false;
+        return;
+      }
+    } catch (error) {
+      alert("Unable to verify account");
+      submittingRef.current = false;
+      return;
+    }
+
+    // CREATE ORDER
     const orderData = {
       id: Date.now().toString(),
-      userId: user?.id,
+      userId: user.id,
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -144,7 +167,10 @@ function Checkout() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
 
                     <div>
-                      <label htmlFor="checkout-name" className={labelStyle}>
+                      <label
+                        htmlFor="checkout-name"
+                        className={labelStyle}
+                      >
                         Full Name *
                       </label>
 
@@ -160,7 +186,10 @@ function Checkout() {
                     </div>
 
                     <div>
-                      <label htmlFor="checkout-email" className={labelStyle}>
+                      <label
+                        htmlFor="checkout-email"
+                        className={labelStyle}
+                      >
                         Email Address *
                       </label>
 
@@ -174,10 +203,14 @@ function Checkout() {
                         className={inputStyle}
                       />
                     </div>
+
                   </div>
 
                   <div>
-                    <label htmlFor="checkout-phone" className={labelStyle}>
+                    <label
+                      htmlFor="checkout-phone"
+                      className={labelStyle}
+                    >
                       Phone Number *
                     </label>
 
@@ -206,7 +239,10 @@ function Checkout() {
                 <div className="border-t border-[#D8D0C4] pt-4">
 
                   <div className="mb-4">
-                    <label htmlFor="checkout-address" className={labelStyle}>
+                    <label
+                      htmlFor="checkout-address"
+                      className={labelStyle}
+                    >
                       Street Address *
                     </label>
 
@@ -224,7 +260,10 @@ function Checkout() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
                     <div>
-                      <label htmlFor="checkout-city" className={labelStyle}>
+                      <label
+                        htmlFor="checkout-city"
+                        className={labelStyle}
+                      >
                         City *
                       </label>
 
@@ -240,7 +279,10 @@ function Checkout() {
                     </div>
 
                     <div>
-                      <label htmlFor="checkout-pincode" className={labelStyle}>
+                      <label
+                        htmlFor="checkout-pincode"
+                        className={labelStyle}
+                      >
                         PIN Code *
                       </label>
 
@@ -258,7 +300,10 @@ function Checkout() {
                     </div>
 
                     <div>
-                      <label htmlFor="checkout-country" className={labelStyle}>
+                      <label
+                        htmlFor="checkout-country"
+                        className={labelStyle}
+                      >
                         Country *
                       </label>
 
@@ -356,6 +401,7 @@ function Checkout() {
               {/* SUBTOTAL */}
               <div className="flex justify-between text-sm text-[#806B57] mt-6 mb-4">
                 <span>Subtotal</span>
+
                 <span>
                   ₹{subTotal.toLocaleString("en-IN")}
                 </span>
@@ -370,6 +416,7 @@ function Checkout() {
               {/* TOTAL */}
               <div className="border-t border-[#D8D0C4] pt-5 flex justify-between text-base font-medium">
                 <span>Total</span>
+
                 <span>
                   ₹{subTotal.toLocaleString("en-IN")}
                 </span>

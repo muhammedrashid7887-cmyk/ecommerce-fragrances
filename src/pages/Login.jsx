@@ -36,19 +36,30 @@ function Login() {
 
     const user = users.find((item) => {
       return (
-        item.Email?.trim().toLowerCase() ===  Email.trim().toLowerCase() &&
-        item.Password === Password
+        item.Email?.trim().toLowerCase() ===  Email.trim().toLowerCase() 
       );
     });
 
-    if (!user) {
-      setLoginError("Invalid Email or Password");
-      return;
-    }
+
+if (!user) {
+  setLoginError("Invalid email");
+  return
+ 
+}
+
+else if (user.Password !== Password) {
+  setLoginError("Invalid Password");
+  return;
+}
+if (user.isBlocked === true) {
+  setLoginError("Your account has been blocked");
+  return;
+}
 
     setLoginError("");
 
     // USER DATA WITHOUT PASSWORD
+
     const userData = {
       id: user.id,
       FullName: user.FullName,
@@ -61,14 +72,8 @@ function Login() {
     // UPDATE REDUX STATE
     dispatch(login(userData));
 
-    // REDIRECT AFTER LOGIN
-    const from = location.state?.from;
+    nav(location.state?.from?.pathname || "/", { replace: true });
 
-    const redirectPath = from
-      ? `${from.pathname}${from.search || ""}`
-      : "/";
-
-    nav(redirectPath, { replace: true });
   };
 
   return (

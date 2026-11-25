@@ -1,4 +1,3 @@
-
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { addToCart } from "../redux/Slices/cartSlice";
@@ -11,12 +10,12 @@ function Wishlist() {
   // CURRENT LOGIN USER
   const user = useSelector((state) => state.auth.user);
 
-  // GET CURRENT USER WISHLIST
-  const favorites = useSelector(
-    (state) => state.fav.data[user?.id] || []
+  // CURRENT USER WISHLIST
+  const favorites = useSelector((state) =>
+    user ? state.fav.data[user.id] || [] : []
   );
 
-  // GET CART PRODUCTS
+  // CART PRODUCTS
   const cartItems = useSelector(
     (state) => state.cart.items
   );
@@ -101,6 +100,7 @@ function Wishlist() {
               EXPLORE FRAGRANCES
               <span className="text-base">→</span>
             </Link>
+
           </div>
         ) : (
           /* WISHLIST PRODUCTS */
@@ -108,11 +108,6 @@ function Wishlist() {
 
             {favorites.map((product) => {
               const stock = Number(product.stock);
-
-              const alreadyInCart = cartItems.some(
-                (item) => String(item.id) === String(product.id)
-              );
-
               const outOfStock = !(stock > 0);
 
               return (

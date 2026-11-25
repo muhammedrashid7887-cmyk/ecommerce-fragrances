@@ -14,27 +14,10 @@ function Home() {
     queryFn: getProducts,
   });
 
-  // FIRST 4 PRODUCTS
   const featuredProducts = products.slice(0, 4);
 
-  // CATEGORIES
   const categories = [
-    {
-      name: "Floral",
-      description: "Luminous and tender",
-    },
-    {
-      name: "Woody",
-      description: "Grounded and enveloping",
-    },
-    {
-      name: "Fresh",
-      description: "Clear and invigorating",
-    },
-    {
-      name: "Amber",
-      description: "Warm and resonant",
-    },
+    ...new Set(products.map((product) => product.category)),
   ];
 
   return (
@@ -42,7 +25,6 @@ function Home() {
 
       {/* HERO SECTION */}
       <section className="relative flex min-h-96 items-center overflow-hidden md:min-h-126">
-
         <img
           src="https://static.vecteezy.com/system/resources/previews/041/408/657/large_2x/ai-generated-perfume-bottle-next-to-pink-flowers-free-photo.jpeg"
           alt="Luxury perfume"
@@ -52,7 +34,6 @@ function Home() {
         <div className="absolute inset-0 bg-linear-to-r from-[#FAF8F3]/95 via-[#FAF8F3]/75 to-transparent" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-12 md:px-10">
-
           <p className="mb-4 text-[9px] uppercase tracking-[3px] text-[#806B57]">
             THE NEW EAU DE PARFUM
           </p>
@@ -73,16 +54,13 @@ function Home() {
             DISCOVER THE COLLECTION
             <span className="text-base">→</span>
           </Link>
-
         </div>
       </section>
 
       {/* COLLECTION SECTION */}
       <section className="mx-auto max-w-7xl px-6 py-16 md:px-10">
 
-        {/* HEADING */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#D8D0C4] pb-6">
-
           <div>
             <p className="mb-2 text-[10px] uppercase tracking-[3px] text-[#806B57]">
               FIND YOUR SIGNATURE
@@ -99,47 +77,36 @@ function Home() {
           >
             VIEW ALL →
           </Link>
-
         </div>
 
-        {/* LOADING */}
         {isPending && (
           <p className="py-12 text-center text-sm text-[#806B57]">
             Loading fragrances...
           </p>
         )}
 
-        {/* ERROR */}
         {isError && (
           <p className="py-12 text-center text-sm text-red-500">
             Failed to load products.
           </p>
         )}
 
-        {/* EMPTY PRODUCTS */}
         {!isPending && !isError && featuredProducts.length === 0 && (
           <p className="py-12 text-center text-sm text-[#806B57]">
             No fragrances available.
           </p>
         )}
 
-        {/* PRODUCT CARDS */}
         {!isPending && !isError && featuredProducts.length > 0 && (
           <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-4 md:gap-6">
-
             {featuredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
+              <ProductCard key={product.id} product={product} />
             ))}
-
           </div>
         )}
 
         {/* BRAND STORY */}
         <div className="mt-16 grid grid-cols-1 border border-[#D8D0C4] md:grid-cols-2">
-
           <div className="h-85 w-full overflow-hidden bg-[#F2EEE6] md:h-102.5">
             <img
               src="https://exaur.in/cdn/shop/files/Divine.png?v=1773940574"
@@ -149,7 +116,6 @@ function Home() {
           </div>
 
           <div className="flex flex-col justify-center bg-[#F2EEE6] px-8 py-12 md:px-14">
-
             <p className="mb-5 text-[10px] uppercase tracking-[3px] text-[#806B57]">
               MADE WITH INTENTION
             </p>
@@ -171,14 +137,12 @@ function Home() {
             >
               EXPLORE FRAGRANCES →
             </Link>
-
           </div>
         </div>
       </section>
 
       {/* CATEGORY SECTION */}
       <section className="border-t border-[#D8D0C4] bg-[#F2EEE6] py-16">
-
         <div className="mx-auto max-w-7xl px-6 md:px-10">
 
           <p className="mb-2 text-[10px] uppercase tracking-[3px] text-[#806B57]">
@@ -189,42 +153,39 @@ function Home() {
             A fragrance for every rhythm
           </h2>
 
-          {/* CATEGORY CARDS */}
-          <div className="mt-8 grid grid-cols-2 border-l border-t border-[#D8D0C4] md:grid-cols-4">
+          <div className="mt-1 grid grid-cols-2 border-l border-t border-[#D8D0C4] md:grid-cols-4">
 
             {categories.map((category, index) => (
               <Link
-                key={category.name}
-                to={`/products?category=${category.name.toUpperCase()}`}
+                key={category}
+                to="/products"
+                  state={{ category }}
                 className="group flex min-h-44 min-w-0 flex-col justify-between border-r border-b border-[#D8D0C4] bg-[#FAF8F3] px-4 py-6 sm:px-6 transition-colors duration-300 hover:bg-[#EAE4D9]"
               >
-
-                {/* CATEGORY NUMBER */}
                 <p className="text-[10px] text-[#9B8066]">
                   {String(index + 1).padStart(2, "0")}
                 </p>
 
-                {/* CATEGORY DETAILS */}
                 <div className="mt-7">
-
                   <h3 className="font-serif text-2xl font-light text-[#30251F]">
-                    {category.name}
+                    {category}
                   </h3>
-
-                  <p className="mt-2 text-xs text-[#9B8066]">
-                    {category.description}
-                  </p>
-
+                  
                   <span className="mt-4 inline-block text-lg text-[#30251F] transition-transform duration-300 group-hover:translate-x-1">
                     →
                   </span>
-
                 </div>
-
               </Link>
             ))}
 
           </div>
+
+          {!isPending && !isError && categories.length === 0 && (
+            <p className="py-8 text-center text-sm text-[#806B57]">
+              No categories available.
+            </p>
+          )}
+
         </div>
       </section>
 
@@ -246,7 +207,6 @@ function Home() {
         </p>
 
       </section>
-
     </div>
   );
 }
