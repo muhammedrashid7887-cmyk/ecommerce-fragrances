@@ -1,4 +1,11 @@
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  Navigate,
+} from "react-router-dom";
+
 import { useSelector } from "react-redux";
 
 import Navbar from "../components/Navbar";
@@ -29,10 +36,7 @@ import AdminLogin from "../admin/pages/AdminLogin";
 import ProductForm from "../admin/components/ProductForm";
 
 function CustomerLayout() {
-  const admin = useSelector((state) => state.auth.admin);
-
-  if (admin) return <Navigate to="/admin/dashboard" replace />;
-
+  
   return (
     <>
       <Navbar />
@@ -50,7 +54,14 @@ function MainRouter() {
       <Routes>
 
         {/* CUSTOMER ROUTES */}
-        <Route element={<CustomerLayout />}>
+
+        <Route
+          element={
+            admin
+              ? <Navigate to="/admin/dashboard" replace />
+              : <CustomerLayout />
+          }
+        >
 
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
@@ -58,16 +69,25 @@ function MainRouter() {
           <Route path="/about" element={<About />} />
           <Route path="/wishlist" element={<Wishlist />} />
 
-          {/* GUEST ROUTES */}
-          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
-          <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+          <Route
+            path="/login"
+            element={user ? <Navigate to="/" replace /> : <Login />}
+          />
+
+          <Route
+            path="/register"
+            element={user ? <Navigate to="/" replace /> : <Register />}
+          />
 
           {/* USER PROTECTED ROUTES */}
+
           <Route element={<ProtectedRoute />}>
+
             <Route path="/cart" element={<Cart />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/checkOut" element={<Checkout />} />
             <Route path="/order-success" element={<OrderSuccess />} />
+
           </Route>
 
           <Route path="*" element={<NotFound />} />
@@ -75,17 +95,20 @@ function MainRouter() {
         </Route>
 
         {/* ADMIN LOGIN */}
+
         <Route
           path="/admin/login"
           element={
             admin ? <Navigate to="/admin/dashboard" replace /> :
-              user ? <Navigate to="/" replace /> :
-                <AdminLogin />
+            user ? <Navigate to="/" replace /> :
+            <AdminLogin />
           }
         />
 
         {/* ADMIN PROTECTED ROUTES */}
+
         <Route element={<ProtectedRoute role="admin" />}>
+
           <Route path="/admin" element={<AdminLayout />}>
 
             <Route index element={<Dashboard />} />
@@ -96,6 +119,7 @@ function MainRouter() {
             <Route path="productForm" element={<ProductForm />} />
 
           </Route>
+
         </Route>
 
       </Routes>

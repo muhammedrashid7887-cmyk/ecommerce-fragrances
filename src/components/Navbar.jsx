@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import {
   Heart,
@@ -18,7 +17,6 @@ function Navbar() {
 
   const user = useSelector((state) => state.auth.user);
 
-  const [showAccount, setShowAccount] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
 
   // REDUX CART
@@ -39,7 +37,6 @@ function Navbar() {
   const handleLogout = () => {
     dispatch(logout());
     localStorage.removeItem("user");
-    setShowAccount(false);
     navigate("/login");
   };
 
@@ -47,8 +44,6 @@ function Navbar() {
   const handleAccount = () => {
     if (!user) {
       navigate("/login");
-    } else {
-      setShowAccount(!showAccount);
     }
   };
 
@@ -66,6 +61,7 @@ function Navbar() {
 
         {/* NAVIGATION LINKS */}
         <div className="hidden items-center gap-7 text-xs font-normal text-[#65594D] lg:flex">
+
           <Link to="/" className="transition hover:text-black">
             Home
           </Link>
@@ -81,25 +77,33 @@ function Navbar() {
           <Link to="/orders" className="transition hover:text-black">
             My Orders
           </Link>
+
         </div>
 
         {/* RIGHT SIDE */}
         <div className="flex items-center gap-4 text-xs">
 
           {/* ACCOUNT */}
-          <div className="relative">
+          <div className="relative group">
+
             <button
               type="button"
               onClick={handleAccount}
-              className="text-[#30251F] transition hover:text-[#806B57]"
+              className="flex items-center gap-2 text-[#30251F] transition hover:text-[#806B57]"
               aria-label="My Account"
             >
+              {user && (
+                <span className="text-xs font-medium border p-1.5 rounded-4xl">
+                  {user.FullName}
+                </span>
+              )}
+
               <UserRound size={21} strokeWidth={1.5} />
             </button>
 
-            {/* ACCOUNT DROPDOWN */}
-            {user && showAccount && (
-              <div className="absolute right-0 top-9 z-50 w-44 border border-[#DED6C9] bg-[#FFFEFC] p-3 shadow-md">
+            {/* ACCOUNT HOVER DROPDOWN */}
+            {user && (
+              <div className="absolute right-0 top-full z-50 hidden w-44 border border-[#DED6C9] bg-[#FFFEFC] p-3 shadow-md group-hover:block group-focus-within:block">
 
                 <p className="mb-3 border-b border-[#DED6C9] pb-2 text-[11px] text-[#65594D]">
                   {user.FullName}
@@ -116,6 +120,7 @@ function Navbar() {
 
               </div>
             )}
+
           </div>
 
           {/* WISHLIST */}

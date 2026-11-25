@@ -5,32 +5,16 @@ function ProtectedRoute({ role = "user" }) {
   const { user, admin } = useSelector((state) => state.auth);
   const location = useLocation();
 
-  // ADMIN PROTECTION
+  // Admin routes
   if (role === "admin") {
-    if (user) {
-      return <Navigate to="/" replace />;
-    }
-
-    if (!admin) {
-      return <Navigate to="/admin/login" replace />;
-    }
+    if (user) return <Navigate to="/" replace />;
+    if (!admin) return <Navigate to="/admin/login" replace />;
   }
 
-  // USER PROTECTION
+  // User routes
   if (role === "user") {
-    if (admin) {
-      return <Navigate to="/admin/dashboard" replace />;
-    }
-
-    if (!user) {
-      return (
-        <Navigate
-          to="/login"
-          state={{ from: location }}
-          replace
-        />
-      );
-    }
+    if (admin) return <Navigate to="/admin/dashboard" replace />;
+    if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return <Outlet />;
